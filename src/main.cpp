@@ -11,9 +11,11 @@ constexpr uint8_t PPM_PIN = 4;        // PPM-Eingang von der Fernsteuerung
 constexpr int OLED_SDA_PIN = 5;       // OLED I2C
 constexpr int OLED_SCL_PIN = 6;       // OLED I2C
 
-constexpr uint32_t BLE_PERIOD_MS = 20;    // 50 Hz an den Host
-constexpr uint32_t UI_PERIOD_MS = 250;    // OLED und Konsole
-constexpr uint32_t PPM_TIMEOUT_MS = 300;  // Kein Frame seit so vielen ms -> "PPM --"
+constexpr uint32_t BLE_PERIOD_MS = 20;      // 50 Hz an den Host
+constexpr uint32_t SCREEN_PERIOD_MS = 50;   // OLED-Aktualisierung
+constexpr uint32_t SERIAL_PERIOD_MS = 250;  // Konsolenausgabe
+constexpr uint32_t PPM_TIMEOUT_MS = 300;    // Kein Frame seit so vielen ms -> kein Signal
+constexpr uint32_t SIGNAL_BAR_MS = 1000;    // Dauer des Balkens nach dem ersten Signal
 
 constexpr uint8_t LED_PIN = 8;             // Onboard-LED (GPIO8 laut Pinlayout)
 constexpr bool LED_ACTIVE_LOW = true;      // Onboard-LED ist aktiv low
@@ -60,6 +62,7 @@ void setup() {
 
   const bool oledOk = display::begin(OLED_SDA_PIN, OLED_SCL_PIN);
   Serial.printf("OLED: %s (SDA=%d, SCL=%d)\n", oledOk ? "OK" : "FEHLER", OLED_SDA_PIN, OLED_SCL_PIN);
+  display::showWaiting();
 
   ppm::begin(PPM_PIN);
   Serial.printf("PPM-Eingang: GPIO%u\n", PPM_PIN);
@@ -73,10 +76,14 @@ void setup() {
 
 void loop() {
   static uint32_t lastBle = 0;
-  static uint32_t lastUi = 0;
+  static uint32_t lastScreen = 0;
+  static uint32_t lastSerial = 0;
+  static bool signalSeen = false;   // Erstes Signal empfangen
+  static uint32_t barStart = 0;     // Beginn des Balkens
   const uint32_t now = millis();
 
-  updateLed(ppm::msSinceLastFrame() < PPM_TIMEOUT_MS);
+  const bool ppmOk = ppm::msSinceLastFrame() < PPM_TIMEOUT_MS;
+  updateLed(ppmOk);
 
   if (now - lastBle >= BLE_PERIOD_MS) {
     lastBle = now;
@@ -89,23 +96,32 @@ void loop() {
     }
   }
 
-  if (now - lastUi >= UI_PERIOD_MS) {
-    lastUi = now;
+  if (now - lastScreen >= SCREEN_PERIOD_MS) {
+    lastScreen = now;
 
-    const bool ppmOk = ppm::msSinceLastFrame() < PPM_TIMEOUT_MS;
+    if (!signalSeen && ppmOk) {
+      signalSeen = true;
+      barStart = now;
+    }
+
+    if (!signalSeen) {
+      display::showWaiting();
+    } else if (!ppmOk) {
+      display::showNoSignal();
+    } else if (now - barStart < SIGNAL_BAR_MS) {
+      const uint8_t percent = static_cast<uint8_t>(((now - barStart) * 100UL) / SIGNAL_BAR_MS);
+      display::showSignalBar(percent);
+    } else {
+      display::showChannels(channels);  // Kanaele 1..4
+    }
+  }
+
+  if (now - lastSerial >= SERIAL_PERIOD_MS) {
+    lastSerial = now;
+
     const bool bleOn = bleout::connected();
     const uint32_t frames = ppm::frameCount();
     const uint32_t errors = ppm::errorCount();
-
-    display::Info info{};
-    info.ppmOk = ppmOk;
-    info.bleConnected = bleOn;
-    info.frames = frames;
-    info.errors = errors;
-    for (uint8_t i = 0; i < 6; i++) {
-      info.ch[i] = channels[i];
-    }
-    display::update(info);
 
     Serial.printf("PPM=%s BLE=%s Frames=%lu Fehler=%lu Kanaele=%u CH:",
                   ppmOk ? "OK" : "--",
