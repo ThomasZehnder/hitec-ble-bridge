@@ -69,9 +69,9 @@ void showChannels(const uint16_t ch[4]) {
   constexpr uint16_t kMinSpan = 50;  // Mindestspanne in us, sonst keine Skalierung
   constexpr uint8_t kStartX = (kWidth - (kBars * kBarWidth + (kBars - 1) * kGap)) / 2;
 
-  // Min/Max je Kanal (nur im RAM, Start: 1000..2000 us)
-  static uint16_t minVal[kBars] = {1000, 1000, 1000, 1000};
-  static uint16_t maxVal[kBars] = {2000, 2000, 2000, 2000};
+  // Min/Max je Kanal (nur im RAM, Start: 1200..1800 us)
+  static uint16_t minVal[kBars] = {1200, 1200, 1200, 1200};
+  static uint16_t maxVal[kBars] = {1800, 1800, 1800, 1800};
 
   u8g2.clearBuffer();
 
