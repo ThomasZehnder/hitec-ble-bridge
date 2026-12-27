@@ -50,6 +50,7 @@ Für Flugsimulatoren / USB-Interfaces:
  - Brücke zwischen Pin 4 und Pin 5 -> Schaltet das HF-Sendemodul ab (stromsparend) und aktiviert bei vielen Modellen erst die Signalausgabe.
 
 ## Steuerfunktionen in PicaSim:
+[Link zu PicaSim](https://www.rowlhouse.co.uk/PicaSim/)
 
 Wenn du deinen Kanälen die Namen zuordnest, nutzt PicaSim diese englischen Begriffe:
 
