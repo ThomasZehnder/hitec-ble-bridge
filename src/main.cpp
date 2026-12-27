@@ -15,8 +15,42 @@ constexpr uint32_t BLE_PERIOD_MS = 20;    // 50 Hz an den Host
 constexpr uint32_t UI_PERIOD_MS = 250;    // OLED und Konsole
 constexpr uint32_t PPM_TIMEOUT_MS = 300;  // Kein Frame seit so vielen ms -> "PPM --"
 
+constexpr uint8_t LED_PIN = 8;             // Onboard-LED (GPIO8 laut Pinlayout)
+constexpr bool LED_ACTIVE_LOW = true;      // Onboard-LED ist aktiv low
+constexpr uint32_t LED_ON_MS = 100;        // Blinken bei empfangenem PPM-Signal
+constexpr uint32_t LED_OFF_MS = 900;
+
 uint16_t channels[ppm::kMaxChannels];
 uint8_t channelCount = 0;
+
+void setLed(bool on) {
+  digitalWrite(LED_PIN, (on != LED_ACTIVE_LOW) ? HIGH : LOW);
+}
+
+// Blinkt 100 ms an / 900 ms aus, solange ein PPM-Signal anliegt. Sonst aus.
+void updateLed(bool signalPresent) {
+  static bool ledOn = false;
+  static uint32_t stateSince = 0;
+  const uint32_t now = millis();
+
+  if (!signalPresent) {
+    if (ledOn) {
+      ledOn = false;
+      setLed(false);
+    }
+    return;
+  }
+
+  if (ledOn && now - stateSince >= LED_ON_MS) {
+    ledOn = false;
+    stateSince = now;
+    setLed(false);
+  } else if (!ledOn && now - stateSince >= LED_OFF_MS) {
+    ledOn = true;
+    stateSince = now;
+    setLed(true);
+  }
+}
 
 void setup() {
   Serial.begin(115200);
@@ -30,6 +64,9 @@ void setup() {
   ppm::begin(PPM_PIN);
   Serial.printf("PPM-Eingang: GPIO%u\n", PPM_PIN);
 
+  pinMode(LED_PIN, OUTPUT);
+  setLed(false);
+
   bleout::begin("Hitec-BT-Bridge");
   Serial.println("BLE: Advertising gestartet (Name: Hitec-BT-Bridge)");
 }
@@ -38,6 +75,8 @@ void loop() {
   static uint32_t lastBle = 0;
   static uint32_t lastUi = 0;
   const uint32_t now = millis();
+
+  updateLed(ppm::msSinceLastFrame() < PPM_TIMEOUT_MS);
 
   if (now - lastBle >= BLE_PERIOD_MS) {
     lastBle = now;
