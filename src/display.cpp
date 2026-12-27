@@ -62,15 +62,36 @@ void showSignalBar(uint8_t percent) {
 }
 
 void showChannels(const uint16_t ch[4]) {
-  char text[8];
-  u8g2.clearBuffer();
-  u8g2.setFont(u8g2_font_ncenB10_tr);
+  constexpr uint8_t kBars = 4;
+  constexpr uint8_t kBarWidth = 12;
+  constexpr uint8_t kGap = 6;
+  constexpr uint8_t kHeight = 40;
+  constexpr uint16_t kMinSpan = 50;  // Mindestspanne in us, sonst keine Skalierung
+  constexpr uint8_t kStartX = (kWidth - (kBars * kBarWidth + (kBars - 1) * kGap)) / 2;
 
-  for (uint8_t i = 0; i < 4; i++) {
-    const uint8_t col = i % 2;
-    const uint8_t row = i / 2;
-    snprintf(text, sizeof(text), "%u", ch[i]);
-    drawCentered(text, col * kCellWidth, kCellWidth, row == 0 ? 18 : 38);
+  // Min/Max je Kanal (nur im RAM, Start: 1000..2000 us)
+  static uint16_t minVal[kBars] = {1000, 1000, 1000, 1000};
+  static uint16_t maxVal[kBars] = {2000, 2000, 2000, 2000};
+
+  u8g2.clearBuffer();
+
+  for (uint8_t i = 0; i < kBars; i++) {
+    if (ch[i] < minVal[i]) minVal[i] = ch[i];
+    if (ch[i] > maxVal[i]) maxVal[i] = ch[i];
+
+    // Lineare Skalierung auf 0..kHeight
+    uint8_t h = 0;
+    const uint16_t span = maxVal[i] - minVal[i];
+    if (span >= kMinSpan) {
+      uint32_t scaled = static_cast<uint32_t>(ch[i] - minVal[i]) * kHeight / span;
+      h = static_cast<uint8_t>(scaled > kHeight ? kHeight : scaled);
+    }
+
+    const uint8_t x = kStartX + i * (kBarWidth + kGap);
+    u8g2.drawFrame(x, 0, kBarWidth, kHeight);
+    if (h > 0) {
+      u8g2.drawBox(x, kHeight - h, kBarWidth, h);
+    }
   }
 
   u8g2.sendBuffer();
