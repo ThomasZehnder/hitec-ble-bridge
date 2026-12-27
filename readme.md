@@ -51,6 +51,7 @@ Für Flugsimulatoren / USB-Interfaces:
 
 ## Steuerfunktionen in PicaSim:
 [Link zu PicaSim](https://www.rowlhouse.co.uk/PicaSim/)
+[Link zum Repo](https://github.com/Rowlhouse/PicaSim)
 
 Wenn du deinen Kanälen die Namen zuordnest, nutzt PicaSim diese englischen Begriffe:
 
@@ -60,3 +61,38 @@ Wenn du deinen Kanälen die Namen zuordnest, nutzt PicaSim diese englischen Begr
 | Pitch stick | Höhenruder (Elevator) | Steigen und Sinken |
 | Yaw stick | Seitenruder (Rudder) | Drehen um die Hochachse |
 | Throttle stick | Gas / Motor (Throttle) | Motorleistung / Bremsklappen |
+
+### Für PicaSim gibt es laut GitHub-Dokumentation folgende Tastaturbefehle:
+
+#### Flug- & Kamerasteuerung
+
+| Taste | Funktion |
+|---|---|
+| R | Flugzeug zurücksetzen / neu starten |
+| C | Kameraansicht wechseln |
+| P | Pause ein / aus |
+| T | Zeitlupe umschalten (nur im freien Flugmodus) |
+| Rechte Umschalttaste (Right Shift) | Dual-Rates / Flugmodi durchschalten |
+| Pfeiltasten | Kamera schwenken (Standardeinstellung) |
+| M | Walkabout-Modus (herumlaufen) |
+| + / = | Hineinzoomen |
+| - | Herauszoomen |
+| Z | Zoom-Ansicht umschalten |
+
+#### Anzeige & System
+
+| Taste | Funktion |
+|---|---|
+| F11 / F / Alt + Enter | Vollbildmodus umschalten |
+| U | Benutzeroberfläche (UI) ein- / ausblenden |
+| S | Screenshot speichern |
+| L | Flugzeug neu laden (liest die Einstellungen neu ein) |
+| Esc / Zurück (Backspace) | Menüs verlassen bzw. zum Hauptmenü zurückkehren |
+
+#### VR-Steuerung
+
+| Taste | Funktion |
+|---|---|
+| V | Blickrichtung des Headsets kalibrieren (nach vorne schauen und drücken) |
+| B / N | Standard-Blickrichtung drehen |
+| H | Standard-Blickrichtung zurücksetzen |
